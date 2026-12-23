@@ -71,6 +71,8 @@ pipeline {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials',
                         usernameVariable: 'DOCKERHUB_USER', passwordVariable: 'DOCKERHUB_TOKEN')]) {
                     powershell '''
+                        # Keep Windows PowerShell from prefixing Docker's stdin with a UTF-8 BOM.
+                        $OutputEncoding = [Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)
                         $env:DOCKERHUB_TOKEN | docker --config $env:REGISTRY_CONFIG --host $env:ENGINE_HOST login --username $env:DOCKERHUB_USER --password-stdin
                         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
                     '''
