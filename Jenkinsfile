@@ -8,8 +8,8 @@ pipeline {
     }
 
     tools {
-        jdk 'JDK 21'
-        maven 'Maven 3.9'
+        jdk 'JDK21'
+        maven 'Maven3'
     }
 
     environment {
@@ -39,9 +39,10 @@ pipeline {
 
         stage('Publish JUnit test results') {
             steps {
-                junit 'target/surefire-reports/TEST-*.xml'
                 script {
-                    if (env.TEST_EXIT != '0' || currentBuild.currentResult != 'SUCCESS') {
+                    def tests = junit(testResults: 'target/surefire-reports/TEST-*.xml')
+                    if (env.TEST_EXIT != '0' || currentBuild.currentResult != 'SUCCESS' ||
+                            tests.totalCount < 5 || tests.failCount != 0 || tests.skipCount != 0) {
                         error('JUnit verification failed. Docker publication stopped.')
                     }
                 }
